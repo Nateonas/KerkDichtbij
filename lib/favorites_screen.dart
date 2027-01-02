@@ -31,7 +31,7 @@ class FavoritesScreen extends StatelessWidget {
         final items = favorites.favorites;
         return BackHandler(
           child: Scaffold(
-            appBar: AppBar(title: const Text('Mijn kerken')),
+            appBar: AppBar(title: const Text("Bewaarde pagina's")),
             body: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -46,13 +46,13 @@ class FavoritesScreen extends StatelessWidget {
                             const Icon(Icons.favorite_border, size: 64),
                             const SizedBox(height: 16),
                             Text(
-                              'Nog geen kerken bewaard',
+                              "Nog geen pagina's bewaard",
                               style: Theme.of(context).textTheme.headlineSmall,
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Open een kerkpagina en tik op het hartje in de balk.',
+                              "Open een pagina en tik op het hartje in de balk.",
                               style: Theme.of(context).textTheme.bodyLarge,
                               textAlign: TextAlign.center,
                             ),
@@ -75,7 +75,7 @@ class FavoritesScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Bewaarde kerken',
+                            "Bewaarde pagina's",
                             style: isTv
                                 ? Theme.of(context).textTheme.headlineMedium
                                 : Theme.of(context).textTheme.headlineSmall,

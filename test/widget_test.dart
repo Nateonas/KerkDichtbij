@@ -7,7 +7,7 @@ import 'package:kerk_dichtbij/favorite_churches_controller.dart';
 import 'package:kerk_dichtbij/main.dart';
 
 void main() {
-  testWidgets('home toont beide websites en Mijn kerken', (tester) async {
+  testWidgets('home toont beide websites en Bewaarde pagina’s', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final favorites = FavoriteChurchesController(preferences);
@@ -17,7 +17,7 @@ void main() {
 
     expect(find.text('Kerkomroep'), findsOneWidget);
     expect(find.text('Kerkdienstgemist'), findsOneWidget);
-    expect(find.text('Mijn kerken'), findsOneWidget);
+    expect(find.text("Bewaarde pagina's"), findsOneWidget);
   });
 
   testWidgets('D-pad verplaatst focus tussen knoppen', (tester) async {

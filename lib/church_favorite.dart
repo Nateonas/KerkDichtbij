@@ -22,30 +22,12 @@ extension ChurchPlatformDetails on ChurchPlatform {
   }
 }
 
-String? normalizeChurchPageUrl(String rawUrl, ChurchPlatform platform) {
+String? normalizePageUrl(String rawUrl, ChurchPlatform platform) {
   final uri = Uri.tryParse(rawUrl);
   if (uri == null || uri.scheme != 'https' || !platform.allowsHost(uri.host)) {
     return null;
   }
-
-  final match = switch (platform) {
-    ChurchPlatform.kerkomroep => RegExp(
-      r'^/kerken/([^/]+)',
-    ).firstMatch(uri.path),
-    ChurchPlatform.kerkdienstgemist => RegExp(
-      r'^/stations/([^/]+)',
-    ).firstMatch(uri.path),
-  };
-  final id = match?.group(1);
-  if (id == null || id.isEmpty) {
-    return null;
-  }
-
-  return switch (platform) {
-    ChurchPlatform.kerkomroep => 'https://www.kerkomroep.nl/kerken/$id',
-    ChurchPlatform.kerkdienstgemist =>
-      'https://kerkdienstgemist.nl/stations/$id',
-  };
+  return uri.removeFragment().toString();
 }
 
 class ChurchFavorite {
@@ -64,9 +46,9 @@ class ChurchFavorite {
     required String url,
     required ChurchPlatform platform,
   }) {
-    final normalizedUrl = normalizeChurchPageUrl(url, platform);
+    final normalizedUrl = normalizePageUrl(url, platform);
     if (normalizedUrl == null) {
-      throw const FormatException('Alleen kerkpagina’s kunnen worden bewaard.');
+      throw const FormatException('Deze pagina kan niet worden bewaard.');
     }
     final trimmedName = name.trim();
     return ChurchFavorite(

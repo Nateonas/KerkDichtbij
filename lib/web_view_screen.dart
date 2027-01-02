@@ -25,6 +25,16 @@ class WebViewScreen extends StatefulWidget {
 }
 
 class _WebViewScreenState extends State<WebViewScreen> {
+  static const String _titleScript = """
+    (() => {
+      const heading = document.querySelector('h1');
+      const meta = document.querySelector('meta[property="og:title"]');
+      return (heading && heading.textContent.trim()) ||
+        (meta && meta.content.trim()) ||
+        document.title || '';
+    })();
+  """;
+
   late final WebViewController _controller;
   String _currentUrl = '';
   String _pageTitle = '';
@@ -66,49 +76,88 @@ class _WebViewScreenState extends State<WebViewScreen> {
             });
           },
           onPageFinished: (url) => unawaited(_handlePageFinished(url)),
+          onUrlChange: (change) {
+            final url = change.url;
+            if (url == null || !mounted) {
+              return;
+            }
+            setState(() => _currentUrl = url);
+          },
         ),
       )
       ..loadRequest(Uri.parse(widget.initialUrl));
   }
 
+  Future<String> _readCurrentUrl() async {
+    final result = await _controller.runJavaScriptReturningResult(
+      'window.location.href',
+    );
+    return result is String && result.isNotEmpty ? result : _currentUrl;
+  }
+
+  Future<String> _readCurrentTitle() async {
+    final result = await _controller.runJavaScriptReturningResult(_titleScript);
+    return result is String && result.trim().isNotEmpty
+        ? result.trim()
+        : _pageTitle;
+  }
+
   Future<void> _handlePageFinished(String url) async {
-    final title = await _controller.getTitle();
+    var currentUrl = url;
+    var currentTitle = _pageTitle;
+    try {
+      currentUrl = await _readCurrentUrl();
+      currentTitle = await _readCurrentTitle();
+    } on Exception {
+      final title = await _controller.getTitle();
+      currentTitle = title == null || title.trim().isEmpty
+          ? widget.platform.label
+          : title;
+    }
     if (!mounted) {
       return;
     }
     setState(() {
-      _currentUrl = url;
-      _pageTitle = title == null || title.trim().isEmpty
-          ? widget.platform.label
-          : title;
+      _currentUrl = currentUrl;
+      _pageTitle = currentTitle;
       _isLoading = false;
     });
   }
 
-  ChurchFavorite? get _currentFavorite {
-    final url = normalizeChurchPageUrl(_currentUrl, widget.platform);
-    if (url == null) {
+  ChurchFavorite? _favoriteFrom(String url, String title) {
+    final normalizedUrl = normalizePageUrl(url, widget.platform);
+    if (normalizedUrl == null) {
       return null;
     }
     return ChurchFavorite.fromPage(
-      name: _pageTitle,
-      url: url,
+      name: title,
+      url: normalizedUrl,
       platform: widget.platform,
     );
   }
 
   bool get _isCurrentFavoriteSaved {
-    final url = normalizeChurchPageUrl(_currentUrl, widget.platform);
+    final url = normalizePageUrl(_currentUrl, widget.platform);
     return url != null && widget.favorites.isUrlSaved(url);
   }
 
   Future<void> _toggleFavorite() async {
-    final favorite = _currentFavorite;
+    var currentUrl = _currentUrl;
+    var currentTitle = _pageTitle;
+    try {
+      currentUrl = await _readCurrentUrl();
+      currentTitle = await _readCurrentTitle();
+    } on Exception {
+      currentUrl = _currentUrl;
+      currentTitle = _pageTitle;
+    }
+    final favorite = _favoriteFrom(currentUrl, currentTitle);
     if (favorite == null) {
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Alleen kerkpagina’s kunnen worden bewaard.'),
-        ),
+        const SnackBar(content: Text('Deze pagina kan niet worden bewaard.')),
       );
       return;
     }
@@ -116,13 +165,12 @@ class _WebViewScreenState extends State<WebViewScreen> {
     if (!mounted) {
       return;
     }
-    setState(() {});
+    setState(() {
+      _currentUrl = currentUrl;
+      _pageTitle = currentTitle;
+    });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          saved ? 'Bewaard in Mijn kerken' : 'Verwijderd uit Mijn kerken',
-        ),
-      ),
+      SnackBar(content: Text(saved ? 'Pagina bewaard' : 'Pagina verwijderd')),
     );
   }
 
@@ -151,8 +199,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
                     : Icons.favorite_border,
               ),
               tooltip: _isCurrentFavoriteSaved
-                  ? 'Verwijder uit Mijn kerken'
-                  : 'Bewaar in Mijn kerken',
+                  ? "Verwijder uit bewaarde pagina's"
+                  : 'Bewaar deze pagina',
               onPressed: _toggleFavorite,
             ),
             IconButton(

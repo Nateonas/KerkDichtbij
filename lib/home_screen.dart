@@ -39,8 +39,8 @@ class HomeScreen extends StatelessWidget {
       builder: (context, child) {
         final favoriteCount = favorites.favorites.length;
         final favoriteLabel = favoriteCount == 1
-            ? '1 bewaarde kerk'
-            : '$favoriteCount bewaarde kerken';
+            ? '1 bewaarde pagina'
+            : "$favoriteCount bewaarde pagina's";
         return BackHandler(
           child: Scaffold(
             appBar: AppBar(title: const Text('KerkDichtbij')),
@@ -72,7 +72,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Kies een website of open je bewaarde kerken.',
+                            "Kies een website of open je bewaarde pagina's.",
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
                           SizedBox(height: horizontalPadding),
@@ -110,7 +110,7 @@ class HomeScreen extends StatelessWidget {
                               SizedBox(
                                 width: cardWidth,
                                 child: AccessibleButton(
-                                  label: 'Mijn kerken',
+                                  label: "Bewaarde pagina's",
                                   description: favoriteLabel,
                                   icon: Icons.favorite_border,
                                   large: isTv,

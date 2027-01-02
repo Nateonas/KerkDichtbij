@@ -11,7 +11,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('favorieten worden lokaal opgeslagen en kunnen worden verwijderd', () async {
+  test('bewaarde pagina’s worden lokaal opgeslagen en kunnen worden verwijderd', () async {
     final preferences = await SharedPreferences.getInstance();
     final controller = FavoriteChurchesController(preferences);
     final favorite = ChurchFavorite.fromPage(
@@ -21,10 +21,6 @@ void main() {
       platform: ChurchPlatform.kerkdienstgemist,
     );
 
-    expect(
-      favorite.url,
-      'https://kerkdienstgemist.nl/stations/1905-Oude-Kerk-Ede',
-    );
     expect(await controller.toggle(favorite), isTrue);
     expect(controller.favorites, hasLength(1));
 

@@ -3,30 +3,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kerk_dichtbij/church_favorite.dart';
 
 void main() {
-  group('normalizeChurchPageUrl', () {
-    test('normaliseert een Kerkomroep-kerkpagina', () {
+  group('normalizePageUrl', () {
+    test('bewaart een Kerkomroep-kerkpagina met query', () {
       expect(
-        normalizeChurchPageUrl(
-          'https://www.kerkomroep.nl/kerken/10769?foo=bar',
+        normalizePageUrl(
+          'https://www.kerkomroep.nl/kerken/10769?foo=bar#onder',
           ChurchPlatform.kerkomroep,
         ),
-        'https://www.kerkomroep.nl/kerken/10769',
+        'https://www.kerkomroep.nl/kerken/10769?foo=bar',
       );
     });
 
-    test('normaliseert een Kerkdienstgemist-stationpagina', () {
+    test('bewaart een arbitrary pagina van Kerkdienstgemist', () {
       expect(
-        normalizeChurchPageUrl(
+        normalizePageUrl(
+          'https://kerkdienstgemist.nl/voor-kerken/',
+          ChurchPlatform.kerkdienstgemist,
+        ),
+        'https://kerkdienstgemist.nl/voor-kerken/',
+      );
+    });
+
+    test('bewaart een stationpagina met uitzendingen', () {
+      expect(
+        normalizePageUrl(
           'https://kerkdienstgemist.nl/stations/1905-Oude-Kerk-Ede/events/live',
           ChurchPlatform.kerkdienstgemist,
         ),
-        'https://kerkdienstgemist.nl/stations/1905-Oude-Kerk-Ede',
+        'https://kerkdienstgemist.nl/stations/1905-Oude-Kerk-Ede/events/live',
       );
     });
 
     test('weigert een extern host', () {
       expect(
-        normalizeChurchPageUrl(
+        normalizePageUrl(
           'https://example.com/kerken/10769',
           ChurchPlatform.kerkomroep,
         ),
@@ -34,10 +44,10 @@ void main() {
       );
     });
 
-    test('weigert een pagina die geen kerkpagina is', () {
+    test('weigert een niet-https pagina', () {
       expect(
-        normalizeChurchPageUrl(
-          'https://www.kerkomroep.nl/voor-kerken/',
+        normalizePageUrl(
+          'http://www.kerkomroep.nl/kerken/10769',
           ChurchPlatform.kerkomroep,
         ),
         isNull,
@@ -45,7 +55,7 @@ void main() {
     });
   });
 
-  test('JSON-round-trip behoudt de favoriet', () {
+  test('JSON-round-trip behoudt de bewaarde pagina', () {
     final favorite = ChurchFavorite.fromPage(
       name: 'Oude Kerk Ede',
       url: 'https://kerkdienstgemist.nl/stations/1905-Oude-Kerk-Ede',
